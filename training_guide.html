@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="af">
+<html lang="en">
 <head>
 <script>
 /* Trinity storage guard: voorkom "QuotaExceededError" (blaaier-stoor vol) wat Firebase laat misluk.
@@ -29,11 +29,13 @@
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
     <link rel="apple-touch-icon" sizes="180x180" href="favicon-180.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
     <title>Genshin Training Guide</title>
     <style>
         body { 
             background-image: url('CHARACTER.jpg'); 
-            background-size: cover; background-position: center; background-attachment: fixed;
+            background-size: 100% 100%; background-repeat: no-repeat; background-color: #0b0d14; background-position: center; background-attachment: fixed;
             color: #fff; font-family: sans-serif; display: flex; justify-content: center; 
             padding: 20px; overflow: hidden; height: 100vh; margin: 0;
         }
@@ -123,6 +125,141 @@
         .guide-item-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 12px; background: rgba(255,255,255,0.05); border-radius: 10px; }
         .header-owned { display: flex; align-items: center; gap: 10px; margin-top: 10px; cursor: pointer; width: fit-content; }
         .header-owned span { font-weight: bold; font-size: 18px; }
+
+        /* ===== Trinity-lyk v4: deursigtige glas, lig-swart, met beweging ===== */
+        :root { --gold:#f0d080; --ink:#f2f5fb; --soft:#b9c2d3; --line:rgba(255,255,255,.16); --glass:rgba(20,22,32,.40); }
+        body { font-family:'Rajdhani',sans-serif; font-size:17px; color:var(--ink); }
+        body::before { content:""; position:fixed; inset:0; z-index:-2; pointer-events:none;
+            background:linear-gradient(180deg, rgba(8,10,16,.22) 0%, rgba(8,10,16,.50) 100%); }
+        body::after { content:""; position:fixed; inset:-20%; z-index:-1; pointer-events:none;
+            background:radial-gradient(40% 40% at 20% 30%, rgba(240,208,128,.16), transparent 70%),
+                       radial-gradient(35% 35% at 80% 70%, rgba(110,170,255,.14), transparent 70%);
+            animation:drift 24s ease-in-out infinite alternate; }
+        .grid-wrapper::-webkit-scrollbar-thumb, .training-guide::-webkit-scrollbar-thumb { background:rgba(240,208,128,.7); border:0; }
+        .grid-wrapper::-webkit-scrollbar-track, .training-guide::-webkit-scrollbar-track { background:rgba(255,255,255,.06); }
+
+        /* Filter-lyn: Dashboard + Rarity + Element + Own op EEN lyn */
+        .filters { display:flex; flex-wrap:nowrap; gap:8px; align-items:center; background:var(--glass); border:1px solid var(--line);
+            border-radius:14px; padding:12px; backdrop-filter:blur(14px) saturate(1.2); -webkit-backdrop-filter:blur(14px) saturate(1.2);
+            box-shadow:inset 0 1px 0 rgba(255,255,255,.14); }
+        .filters select { flex:0 1 auto; min-width:0; font-family:'Rajdhani',sans-serif; font-weight:600; font-size:14px; color:var(--ink);
+            background:rgba(255,255,255,.10); border:1px solid var(--line); border-radius:8px; padding:6px 6px; cursor:pointer; }
+        .filters select option { color:#111; }
+        .filters select:focus-visible, .back-btn:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+        .back-btn { flex:0 0 auto; white-space:nowrap; font-family:'Rajdhani',sans-serif; font-weight:700; font-size:14px; color:#1b1608;
+            border-radius:8px; padding:8px 10px; background:linear-gradient(180deg, #fff1b8, var(--gold)); transition:filter .15s, transform .15s; }
+        .back-btn:hover { filter:brightness(1.1); transform:translateY(-1px); }
+
+        /* Karakterkaartjies */
+        .char-card { --el:#f0d080; position:relative; width:95px; height:132px; background:rgba(20,22,32,.50); color:var(--ink);
+            border:1px solid var(--line); border-radius:12px; overflow:hidden;
+            backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); box-shadow:0 4px 12px rgba(0,0,0,.28);
+            transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease, filter .25s ease;
+            animation:cardIn .55s cubic-bezier(.2,.8,.2,1) backwards; animation-delay:calc(var(--i,0) * 22ms); }
+        .char-card[data-e="Anemo"]{--el:#5fe0b8} .char-card[data-e="Geo"]{--el:#f2c14e} .char-card[data-e="Electro"]{--el:#bf8cff}
+        .char-card[data-e="Dendro"]{--el:#98e04a} .char-card[data-e="Hydro"]{--el:#5aa9ff} .char-card[data-e="Pyro"]{--el:#ff7a52}
+        .char-card[data-e="Cryo"]{--el:#8be4ff}
+        .char-card::before { content:""; position:absolute; top:0; left:-70%; width:45%; height:100%; z-index:5; pointer-events:none; opacity:0;
+            background:linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent); transform:skewX(-20deg); }
+        .char-card:hover { transform:translateY(-4px) scale(1.04); border-color:var(--el); box-shadow:0 12px 24px rgba(0,0,0,.4), 0 0 16px var(--el); z-index:3; }
+        .char-card:hover::before { animation:sweep .7s ease; }
+        .char-icon { position:relative; height:82px; border-radius:11px 11px 0 0; }
+        .card-info { width:100%; box-sizing:border-box; padding:3px 6px 0; display:flex; flex-direction:column; border-top:3px solid var(--el); }
+        .card-name { font-family:'Rajdhani',sans-serif; font-weight:700; font-size:13px; line-height:16px; color:#fff;
+            white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .card-lv { margin:0 !important; width:auto !important; color:var(--gold) !important; font-family:'Rajdhani',sans-serif;
+            font-weight:700 !important; font-size:13px !important; line-height:15px; text-align:left; }
+        .char-card[data-r="5"] .char-icon::after { content:"★★★★★"; position:absolute; left:0; right:0; bottom:0; text-align:center; font-size:9px; letter-spacing:1px;
+            color:#ffd35a; text-shadow:0 1px 2px #000; line-height:12px; }
+        .char-card[data-r="4"] .char-icon::after { content:"★★★★"; position:absolute; left:0; right:0; bottom:0; text-align:center; font-size:9px; letter-spacing:1px;
+            color:#d9b8ff; text-shadow:0 1px 2px #000; line-height:12px; }
+        .done-check { left:auto; right:5px; bottom:5px; background:#2f9e6b; border-color:#fff; }
+        .owned-toggle-btn { border-color:rgba(255,255,255,.6); background:rgba(8,10,16,.55); }
+        .owned-toggle-btn.is-owned { background:#2f9e6b; border-color:#fff; color:#fff; }
+        .all-done { border-color:#4caf50; animation:doneGlow 2.6s ease-in-out infinite; }
+        .char-card.sel { border-color:var(--el); animation:selPulse 2s ease-in-out infinite; }
+        /* nie-besit karakters bly grys */
+        .char-card:not(:has(.owned-toggle-btn.is-owned)) { filter:grayscale(.9) brightness(.75); }
+        .char-card:not(:has(.owned-toggle-btn.is-owned)):hover { filter:none; }
+
+        /* Regterkant: deursigtige glas, kleur volg die karakter se element */
+        .training-guide { --el:#f0d080; background:var(--glass); color:var(--ink); border:1px solid var(--line); border-radius:20px;
+            backdrop-filter:blur(14px) saturate(1.2); -webkit-backdrop-filter:blur(14px) saturate(1.2);
+            box-shadow:0 16px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.14); }
+        #guide-box[data-e="Anemo"]{--el:#5fe0b8} #guide-box[data-e="Geo"]{--el:#f2c14e} #guide-box[data-e="Electro"]{--el:#bf8cff}
+        #guide-box[data-e="Dendro"]{--el:#98e04a} #guide-box[data-e="Hydro"]{--el:#5aa9ff} #guide-box[data-e="Pyro"]{--el:#ff7a52}
+        #guide-box[data-e="Cryo"]{--el:#8be4ff}
+        #guide-box.pop { animation:panelIn .5s cubic-bezier(.2,.8,.2,1); }
+        #p-pic { border:3px solid var(--el) !important; box-shadow:0 0 0 5px rgba(255,255,255,.10), 0 0 26px var(--el); animation:floaty 4s ease-in-out infinite; }
+        #guide-lv { font-family:'Rajdhani',sans-serif; background:rgba(0,0,0,.45) !important; color:var(--gold) !important; border:1px solid var(--line); }
+        #active-name { font-family:'Cinzel',serif; font-weight:900; letter-spacing:1.5px; text-shadow:none;
+            background:linear-gradient(90deg, #fff, var(--el), #fff); background-size:200% 100%; -webkit-background-clip:text; background-clip:text;
+            -webkit-text-fill-color:transparent; color:transparent !important; animation:nameShine 5s linear infinite; }
+        .header-owned span { font-weight:700; font-size:18px; color:var(--ink); }
+        .status-circle { width:30px; height:30px; border-color:#fff; box-shadow:0 0 0 2px rgba(255,255,255,.14), 0 2px 8px rgba(0,0,0,.35); }
+        .status-circle[style*="255, 152, 0"] { animation:pulse 1.7s ease-out infinite; }
+        #owned-indicator { border-color:rgba(255,255,255,.6); }
+        .training-guide hr { border-top:1px solid var(--line) !important; }
+        .guide-item-row { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); border-left:4px solid var(--el); border-radius:10px;
+            transition:background .18s, transform .18s; animation:rowIn .5s cubic-bezier(.2,.8,.2,1) backwards; }
+        .guide-item-row:nth-child(1){animation-delay:.05s} .guide-item-row:nth-child(2){animation-delay:.10s} .guide-item-row:nth-child(3){animation-delay:.15s}
+        .guide-item-row:nth-child(4){animation-delay:.20s} .guide-item-row:nth-child(5){animation-delay:.25s} .guide-item-row:nth-child(6){animation-delay:.30s}
+        .guide-item-row:nth-child(7){animation-delay:.35s}
+        .guide-item-row:hover { background:rgba(255,255,255,.15); transform:translateX(4px); }
+        .guide-item-row > div:first-child { font-family:'Rajdhani',sans-serif; font-weight:700 !important; font-size:20px !important; color:#fff; }
+
+        /* Vorderingsbalk */
+        .prog-wrap { margin-top:12px; width:min(440px, 100%); }
+        .prog-top { display:flex; justify-content:space-between; font-weight:700; font-size:15px; color:var(--el); margin-bottom:4px; }
+        .prog-segs { display:flex; gap:4px; }
+        .seg { display:block; height:10px; border-radius:5px; flex:1; background:#8c93a3; transform-origin:left center; animation:segIn .5s ease backwards; }
+        .prog-segs .seg:nth-child(1){animation-delay:.05s} .prog-segs .seg:nth-child(2){animation-delay:.12s} .prog-segs .seg:nth-child(3){animation-delay:.19s}
+        .prog-segs .seg:nth-child(4){animation-delay:.26s} .prog-segs .seg:nth-child(5){animation-delay:.33s} .prog-segs .seg:nth-child(6){animation-delay:.40s}
+        .prog-segs .seg:nth-child(7){animation-delay:.47s}
+        .prog-legend { display:flex; gap:12px; margin-top:6px; font-size:13px; font-weight:600; color:var(--soft); }
+        .prog-legend .seg { display:inline-block; width:10px; height:10px; flex:none; margin-right:5px; vertical-align:-1px; border-radius:50%; animation:none; }
+        .seg.s0 { background:#8c93a3; } .seg.s1 { background:#4cd964; } .seg.s2 { background:#ff5d52; } .seg.s3 { background:#ffa51f; }
+
+
+        /* ===== Task tiles: everything visible, no scrolling ===== */
+        .training-guide { padding:26px 30px; }
+        .training-guide > div:first-child { margin-bottom:18px !important; gap:22px !important; }
+        .training-guide hr { margin-bottom:16px !important; }
+        #tasks { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
+        .task-tile { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); border-left:4px solid var(--el); border-radius:12px;
+            padding:12px 14px; display:flex; flex-direction:column; gap:8px; transition:background .18s, transform .18s;
+            animation:rowIn .5s cubic-bezier(.2,.8,.2,1) backwards; }
+        .task-tile:nth-child(2){animation-delay:.05s} .task-tile:nth-child(3){animation-delay:.1s} .task-tile:nth-child(4){animation-delay:.15s}
+        .task-tile:nth-child(5){animation-delay:.2s} .task-tile:nth-child(6){animation-delay:.25s}
+        .task-tile:hover { background:rgba(255,255,255,.15); transform:translateY(-2px); }
+        .task-title { font-weight:700; font-size:19px; color:#fff; }
+        .task-line { display:flex; align-items:center; gap:10px; }
+        .task-sub { font-weight:700; font-size:15px; color:#ffd35a; min-width:60px; text-shadow:0 1px 2px rgba(0,0,0,.5); }
+        .task-sub.r4 { color:#d9b8ff; }
+        .task-sub.r5 { color:#ffd35a; }
+        .task-state { font-weight:600; font-size:14px; color:var(--soft); }
+        @media (max-width:760px) { #tasks { grid-template-columns:1fr; } }
+
+        .future-mark { position:absolute; left:5px; bottom:50px; width:18px; height:18px; border-radius:50%; z-index:4; display:flex; align-items:center;
+            justify-content:center; font-size:11px; font-weight:700; color:#fff; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.5); pointer-events:none; }
+        .future-mark[data-r="4"] { border-color:#c58bff; }
+        .future-mark[data-r="5"] { border-color:#ffd35a; }
+        .future-mark[data-s="2"] { background:#ff5d52; }
+        .future-mark[data-s="3"] { background:#ffa51f; }
+
+        /* Beweging */
+        @keyframes cardIn   { from { opacity:0; transform:translateY(16px) scale(.94); } to { opacity:1; transform:none; } }
+        @keyframes rowIn    { from { opacity:0; transform:translateX(-18px); } to { opacity:1; transform:none; } }
+        @keyframes panelIn  { from { opacity:0; transform:translateX(28px) scale(.98); } to { opacity:1; transform:none; } }
+        @keyframes segIn    { from { transform:scaleX(0); opacity:0; } to { transform:scaleX(1); opacity:1; } }
+        @keyframes sweep    { from { left:-70%; opacity:1; } to { left:130%; opacity:1; } }
+        @keyframes selPulse { 0%,100% { box-shadow:0 0 0 2px var(--el), 0 0 12px var(--el); } 50% { box-shadow:0 0 0 2px var(--el), 0 0 26px var(--el); } }
+        @keyframes doneGlow { 0%,100% { box-shadow:0 0 6px rgba(76,175,80,.5); } 50% { box-shadow:0 0 18px rgba(76,175,80,.95); } }
+        @keyframes pulse    { 0% { box-shadow:0 0 0 0 rgba(255,165,31,.65); } 100% { box-shadow:0 0 0 12px rgba(255,165,31,0); } }
+        @keyframes floaty   { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-5px); } }
+        @keyframes nameShine{ from { background-position:0% 0; } to { background-position:200% 0; } }
+        @keyframes drift    { from { transform:translate(-3%, -2%); } to { transform:translate(4%, 3%); } }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
     </style>
 </head>
 <body>
@@ -130,7 +267,7 @@
     <div class="grid-wrapper">
         <div class="filters">
             <button class="back-btn" onclick="window.location.href='Dashboard.html'">🏠 Dashboard View</button>
-            <select id="f-rarity" onchange="filter()"><option value="all">Rarity</option><option value="5">5 Ster</option><option value="4">4 Ster</option></select>
+            <select id="f-rarity" onchange="filter()"><option value="all">Rarity</option><option value="5">5 Star</option><option value="4">4 Star</option></select>
             <select id="f-element" onchange="filter()"><option value="all">Element</option><option value="Anemo">Anemo</option><option value="Geo">Geo</option><option value="Electro">Electro</option><option value="Dendro">Dendro</option><option value="Hydro">Hydro</option><option value="Pyro">Pyro</option><option value="Cryo">Cryo</option></select>
             <select id="f-owned" onchange="filter()"><option value="all">Own</option><option value="owned" selected>Owned</option><option value="unowned">Unowned</option></select>
         </div>
@@ -148,6 +285,11 @@
                 <div class="header-owned" id="main-owned-toggle" onclick="toggleOwned()">
                     <div class="status-circle" id="owned-indicator">✓</div>
                     <span>Owned</span>
+                </div>
+                <div class="prog-wrap">
+                    <div class="prog-top"><span>Progress</span><b id="prog-text"></b></div>
+                    <div id="prog-segs" class="prog-segs"></div>
+                    <div class="prog-legend"><span><i class="seg s1"></i>Done</span><span><i class="seg s3"></i>In progress</span><span><i class="seg s2"></i>Needed</span><span><i class="seg s0"></i>Not started</span></div>
                 </div>
             </div>
         </div>
@@ -216,7 +358,7 @@ onValue(ref(db, 'users/' + currentUsername + '/guideProgress'), (snapshot) => {
 window.syncFirebase = function() {
     const owned = window.ownedFromStorage || [];
     return set(ref(db, 'users/' + currentUsername + '/ownedCharacters'), owned)
-        .catch(e => { console.error(e); alert('Kon nie stoor nie: ' + (e.code || e.message) + '\n(ID: ' + currentUsername + ')'); });
+        .catch(e => { console.error(e); alert('Could not save: ' + (e.code || e.message) + '\n(ID: ' + currentUsername + ')'); });
 };
 </script>
 
@@ -234,7 +376,33 @@ window.syncFirebase = function() {
 
     // Status-kodes (dieselfde as CharacterView): 0=grys, 1=groen, 2=rooi, 3=oranje
     const GUIDE_COLORS = ['rgb(85, 85, 85)', 'rgb(76, 175, 80)', 'rgb(244, 67, 54)', 'rgb(255, 152, 0)'];
-    const TASK_LIST = ["Character", "Weapons [Now]", "Artifacts", "Talents", "Ascension", "Weapon [Future] ★★★★", "Weapon [Future] ★★★★★"];
+    const TASK_LIST = ["Character", "Weapons [Now]", "Artifacts", "Talents", "Ascension", "Weapon [Future]"];
+    const FUTURE_4 = "Weapon [Future] ★★★★", FUTURE_5 = "Weapon [Future] ★★★★★";
+    const STATE_TXT = ['Not started', 'Done', 'Needed', 'In progress'];
+    // Which saved keys belong to each task. 5-star character: 5-star future weapon only. 4-star character: 4-star future weapon only.
+    function taskLines(t, name) {
+        if (t !== "Weapon [Future]") return [{ key: t, sub: '' }];
+        const lines = (window.characters[name].r === 5)
+            ? [{ key: FUTURE_5, sub: '\u2605\u2605\u2605\u2605\u2605' }]
+            : [{ key: FUTURE_4, sub: '\u2605\u2605\u2605\u2605' }];
+        return lines;
+    }
+    function circleId(key) { return 'tg-circle-' + key.replace(/\s+/g,'-').replace(/[★]/g,'s'); }
+    function groupStatus(t, name, prog) {
+        const st = taskLines(t, name).map(l => { const v = taskStatus(prog, l.key); return (v === 1 || v === 2 || v === 3) ? v : 0; });
+        if (st.every(v => v === 1)) return 1;
+        if (st.some(v => v === 3) || st.some(v => v === 1)) return 3;
+        if (st.some(v => v === 2)) return 2;
+        return 0;
+    }
+    function paintLine(key, prog) {
+        const v = taskStatus(prog, key);
+        const idx = (v === 1 || v === 2 || v === 3) ? v : 0;
+        const c = document.getElementById(circleId(key));
+        if (c) { c.style.backgroundColor = GUIDE_COLORS[idx]; c.style.borderColor = GUIDE_COLORS[idx]; }
+        const l = document.getElementById(circleId(key).replace('tg-circle-', 'tg-state-'));
+        if (l) l.textContent = STATE_TXT[idx];
+    }
     // Firebase sleutels mag nie [ ] bevat nie: "Weapons [Now]" -> "Weapons (Now)"
     function taskKey(t) { return t.replace(/\[/g, '(').replace(/\]/g, ')'); }
     function taskStatus(charProg, t) {
@@ -337,20 +505,29 @@ window.syncFirebase = function() {
         }
     }
 
+    function updateProgress() {
+        const wrap = document.getElementById('prog-segs');
+        if (!wrap || !current) return;
+        const prog = window.guideProgress[current] || {};
+        let done = 0; wrap.innerHTML = '';
+        TASK_LIST.forEach(t => {
+            const g = groupStatus(t, current, prog);
+            if (g === 1) done++;
+            const seg = document.createElement('i');
+            seg.className = 'seg s' + g;
+            seg.title = t;
+            wrap.appendChild(seg);
+        });
+        const tx = document.getElementById('prog-text');
+        if (tx) tx.textContent = done + ' / ' + TASK_LIST.length + ' done';
+    }
+
     // Expose current character for Firebase listener refresh
     window.refreshCurrentCircles = function() {
         if (!current) return;
         const charProg = window.guideProgress[current] || {};
-        TASK_LIST.forEach(t => {
-            const circleId = 'tg-circle-' + t.replace(/\s+/g,'-').replace(/[★]/g,'s');
-            const circleEl = document.getElementById(circleId);
-            if (circleEl) {
-                const colorIdx = taskStatus(charProg, t);
-                const color = (colorIdx !== undefined && GUIDE_COLORS[colorIdx]) ? GUIDE_COLORS[colorIdx] : GUIDE_COLORS[0];
-                circleEl.style.backgroundColor = color;
-                circleEl.style.borderColor = color;
-            }
-        });
+        TASK_LIST.forEach(t => taskLines(t, current).forEach(l => paintLine(l.key, charProg)));
+        updateProgress();
     };
 
     let _fT = null;
@@ -375,6 +552,8 @@ window.syncFirebase = function() {
     Object.keys(window.characters).forEach(name => {
         const card = document.createElement('div');
         card.className = 'char-card'; card.id = 'card-'+name.replace(/\s+/g,'-');
+        card.dataset.r = window.characters[name].r; card.dataset.e = window.characters[name].e;
+        window._ci = (window._ci || 0) + 1; card.style.setProperty('--i', Math.min(window._ci, 36));
         const img = name.includes("Traveler") ? window.characters[name].e + "1.jpg" : name + "1.jpg";
         const isOwned = window.characters[name].o;
         card.innerHTML = `
@@ -384,12 +563,16 @@ window.syncFirebase = function() {
                 onclick="event.stopPropagation(); quickToggleOwned('${name}')" 
                 title="Toggle Owned">✓</div>
             <div class="char-icon" style="background-image:url('${img}')"></div>
-            <div style="padding:5px; width:100%; box-sizing:border-box;">
+            <div class="card-info">
+                <div class="card-name">${name}</div>
                 <div class="card-lv" style="display:none;"></div>
             </div>`;
         
         card.onclick = () => {
             current = name; 
+            document.querySelectorAll('.char-card.sel').forEach(c => c.classList.remove('sel')); card.classList.add('sel');
+            const _gb = document.getElementById('guide-box'); _gb.dataset.e = window.characters[name].e;
+            _gb.classList.remove('pop'); void _gb.offsetWidth; _gb.classList.add('pop');
             document.getElementById('guide-box').style.display='block';
             document.getElementById('active-name').innerText = name;
             document.getElementById('p-pic').style.backgroundImage = `url('${name.includes("Traveler")?window.characters[name].e+".jpg":name+".jpg"}')`;
@@ -397,32 +580,24 @@ window.syncFirebase = function() {
             updateOwnedUI();
 
             const tBox = document.getElementById('tasks'); tBox.innerHTML = '';
-            const taskList = TASK_LIST;
-            
-            taskList.forEach(t => {
-                const row = document.createElement('div'); 
-                row.className = `guide-item-row`;
+            TASK_LIST.forEach(t => {
+                const row = document.createElement('div');
+                row.className = 'task-tile';
                 row.setAttribute('data-task', t);
-                row.innerHTML = `
-                    <div style="font-size:20px; font-weight:bold;">${t}</div>
-                    <div class="status-circle" id="tg-circle-${t.replace(/\s+/g,'-').replace(/[★]/g,'s')}" style="cursor:default;" title="Wys kleur van CharacterView"></div>`;
+                const lines = taskLines(t, name).map(l => `
+                    <div class="task-line">
+                        ${l.sub ? `<span class="task-sub r${l.sub.length}">${l.sub}</span>` : ''}
+                        <div class="status-circle" id="${circleId(l.key)}" style="cursor:default;" title="Shows status from CharacterView"></div>
+                        <span class="task-state" id="${circleId(l.key).replace('tg-circle-', 'tg-state-')}"></span>
+                    </div>`).join('');
+                row.innerHTML = `<div class="task-title">${t}</div>${lines}`;
                 tBox.appendChild(row);
             });
 
             updateGuideLV(name);
-            
-            // Read colors from guideProgress (synced from CharacterView via Firebase)
             const charProg = window.guideProgress[name] || {};
-            taskList.forEach(t => {
-                const circleId = 'tg-circle-' + t.replace(/\s+/g,'-').replace(/[★]/g,'s');
-                const circleEl = document.getElementById(circleId);
-                if (circleEl) {
-                    const colorIdx = taskStatus(charProg, t);
-                    const color = (colorIdx !== undefined && GUIDE_COLORS[colorIdx]) ? GUIDE_COLORS[colorIdx] : GUIDE_COLORS[0];
-                    circleEl.style.backgroundColor = color;
-                    circleEl.style.borderColor = color;
-                }
-            });
+            TASK_LIST.forEach(t => taskLines(t, name).forEach(l => paintLine(l.key, charProg)));
+            updateProgress();
         };
         document.getElementById('grid').appendChild(card);
     });
@@ -436,6 +611,15 @@ window.syncFirebase = function() {
         const coreTasks = ["Character", "Weapons [Now]", "Artifacts", "Talents", "Ascension"];
         const allGreen = coreTasks.every(t => taskStatus(prog, t) === 1);
         card.classList.toggle('all-done', allGreen);
+        // Small "W" marker when Weapon [Future] is still open: red = needed (pull/craft), orange = in progress
+        const fs = groupStatus("Weapon [Future]", charName, prog);
+        let fm = card.querySelector('.future-mark');
+        if (fs === 2 || fs === 3) {
+            if (!fm) { fm = document.createElement('div'); fm.className = 'future-mark'; fm.textContent = 'W'; card.appendChild(fm); }
+            fm.dataset.s = fs; fm.dataset.r = window.characters[charName].r;
+            const st = window.characters[charName].r + '\u2605 ';
+            fm.title = fs === 2 ? st + 'Weapon [Future] needed - pull or craft' : st + 'Weapon [Future] in progress';
+        } else if (fm) { fm.remove(); }
     }
     
     window.filter();
