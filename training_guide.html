@@ -1,6 +1,29 @@
 <!DOCTYPE html>
 <html lang="af">
 <head>
+<script>
+/* Trinity storage guard: voorkom "QuotaExceededError" (blaaier-stoor vol) wat Firebase laat misluk.
+   Maak eers ruimte deur kas-data uit te vee wat weer van Firebase af kom; jou eintlike data word nie geraak nie. */
+(function(){try{
+  var P=Storage.prototype,orig=P.setItem,rm=P.removeItem;
+  var order=[/^firebase:/,/^bg_domimg_v2$/];
+  function free(s){
+    for(var i=0;i<order.length;i++){
+      var ks=[];for(var j=0;j<s.length;j++){var k=s.key(j);if(order[i].test(k))ks.push(k)}
+      if(ks.length){ks.forEach(function(k){rm.call(s,k)});return true}
+    }return false;
+  }
+  P.setItem=function(k,v){
+    try{return orig.apply(this,arguments)}catch(e){
+      var self=this;
+      for(var n=0;n<6;n++){if(!free(self))break;try{return orig.apply(self,arguments)}catch(e2){}}
+      if(/^(firebase:|tnews_|newsUnread)/.test(String(k))){console.warn('[Trinity] stoor vol, oorgeslaan:',k);return}
+      throw e;
+    }
+  };
+}catch(e){}})();
+</script>
+
     <meta charset="UTF-8">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">

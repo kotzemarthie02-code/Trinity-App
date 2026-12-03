@@ -1,6 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+/* Trinity storage guard: voorkom "QuotaExceededError" (blaaier-stoor vol) wat Firebase laat misluk.
+   Maak eers ruimte deur kas-data uit te vee wat weer van Firebase af kom; jou eintlike data word nie geraak nie. */
+(function(){try{
+  var P=Storage.prototype,orig=P.setItem,rm=P.removeItem;
+  var order=[/^firebase:/,/^bg_domimg_v2$/];
+  function free(s){
+    for(var i=0;i<order.length;i++){
+      var ks=[];for(var j=0;j<s.length;j++){var k=s.key(j);if(order[i].test(k))ks.push(k)}
+      if(ks.length){ks.forEach(function(k){rm.call(s,k)});return true}
+    }return false;
+  }
+  P.setItem=function(k,v){
+    try{return orig.apply(this,arguments)}catch(e){
+      var self=this;
+      for(var n=0;n<6;n++){if(!free(self))break;try{return orig.apply(self,arguments)}catch(e2){}}
+      if(/^(firebase:|tnews_|newsUnread)/.test(String(k))){console.warn('[Trinity] stoor vol, oorgeslaan:',k);return}
+      throw e;
+    }
+  };
+}catch(e){}})();
+</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Trinity — Genshin Build Guide</title>
@@ -675,7 +698,7 @@ body::after {
 <!-- Firebase Realtime Database -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-app.js";
-  import { getDatabase, ref, set, get, onValue } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-database.js";
+  import { getDatabase, ref, set, get, onValue, remove, query, limitToLast } from "https://www.gstatic.com/firebasejs/11.8.1/firebase-database.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyBoCKHkd1FhfNeFMnJInkqqgiX0GCjAJAQ",
@@ -730,11 +753,7 @@ body::after {
     });
     await set(ref(db, 'buildguide/characters'), { chars: JSON.stringify(merged) });
 
-    // 2) Bevestig dat die hoof-stoor regtig geslaag het deur dit terug te lees
-    const verifySnap = await get(ref(db, 'buildguide/characters'));
-    if (!verifySnap.exists()) {
-      throw new Error('Kon nie bevestig dat karakters op Firebase gestoor is nie (verify-lees het niks gevind nie).');
-    }
+    // (set() wag reeds vir die bediener se bevestiging; 'n tweede lees is onnodig en kos data)
 
     // 3) Outomatiese backup — as hierdie spesifieke skryf faal (bv. reëls laat dit
     // nie toe nie), moet dit OOK 'n fout gooi i.p.v. stilweg misluk.
@@ -742,12 +761,21 @@ body::after {
     const key = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}_${String(now.getHours()).padStart(2,'0')}h${String(now.getMinutes()).padStart(2,'0')}`;
     await set(ref(db, 'buildguide_backups/' + key), { chars: JSON.stringify(merged), count: merged.length, time: now.toLocaleString('af-ZA') });
 
-    // 4) Bevestig ook die backup-skryf
-    const backupVerify = await get(ref(db, 'buildguide_backups/' + key));
-    if (!backupVerify.exists()) {
-      throw new Error('Karakters is gestoor, maar die BACKUP kon nie bevestig word nie. Kyk Firebase-reëls vir pad "buildguide_backups".');
-    }
-    console.log('✅ Firebase: karakters + backup bevestig gestoor (' + merged.length + ' karakters, backup ' + key + ')');
+    // 4) Hou net die laaste BG_KEEP_BACKUPS backups; vee ouers uit (klein indeks, laai nie die groot data af nie)
+    const BG_KEEP_BACKUPS = 5;
+    try {
+      const ixSnap = await get(ref(db, 'buildguide_backup_index'));
+      let ix = ixSnap.exists() ? (ixSnap.val().list || []) : [];
+      ix = ix.filter(e => e.key !== key);
+      ix.push({ key: key, time: now.toLocaleString('af-ZA'), count: merged.length });
+      ix.sort((x, y) => x.key.localeCompare(y.key));
+      while (ix.length > BG_KEEP_BACKUPS) {
+        const old = ix.shift();
+        try { await remove(ref(db, 'buildguide_backups/' + old.key)); } catch (e) { console.warn('backup skoonmaak:', e); }
+      }
+      await set(ref(db, 'buildguide_backup_index'), { list: ix });
+    } catch (e) { console.warn('backup-indeks:', e); }
+    console.log('✅ Firebase: karakters + backup gestoor (' + merged.length + ' karakters, backup ' + key + ')');
   };
 
   // Direkte save sonder merge — net vir intern gebruik
@@ -833,9 +861,14 @@ body::after {
 
   window.fbLoadBackups = async function() {
     try {
-      const snap = await get(ref(db, 'buildguide_backups'));
+      const ix = await get(ref(db, 'buildguide_backup_index'));
+      if (ix.exists() && (ix.val().list || []).length) {
+        return ix.val().list.slice().reverse().map(e => [e.key, { time: e.time, count: e.count }]);
+      }
+      // geen indeks nog nie: laai net die laaste 3 backups (nie almal nie)
+      const snap = await get(query(ref(db, 'buildguide_backups'), limitToLast(3)));
       if (!snap.exists()) return [];
-      return Object.entries(snap.val()).sort((a,b) => b[0].localeCompare(a[0])).slice(0,20);
+      return Object.entries(snap.val()).sort((a,b) => b[0].localeCompare(a[0]));
     } catch(e) { return []; }
   };
 </script>
