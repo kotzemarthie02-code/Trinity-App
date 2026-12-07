@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="af">
+<html lang="en">
 <head>
 <script>
 /* Trinity storage guard: voorkom "QuotaExceededError" (blaaier-stoor vol) wat Firebase laat misluk.
@@ -2183,7 +2183,7 @@ window.onload = async () => {
 })();
 </script>
 <script>
-/* Outomatiese lees-/invul-modus: leeg = invul, ingevul = net lees. Dubbelklik op 'n paneel om te verander; klik daarbuite om weer te sluit. */
+/* Outomatiese lees-/invul-modus: leeg = invul, ingevul = net lees. Dubbelklik EEN keer om te verander; bly oop (ook as jy van tab wissel) tot jy Esc druk. */
 (function(){
   var NAME=document.getElementById('charName');
   function hasChar(){var n=NAME&&(NAME.innerText||'').trim();return !!n&&n!=='-'&&n!=='Character Name';}
@@ -2197,20 +2197,18 @@ window.onload = async () => {
     if(on){ try{ if(window._vsRefresh) window._vsRefresh(); if(window._vsHide) window._vsHide(); }catch(e){ console.warn(e); } }
   }
   function decide(){ if(!hasChar()){ lock(false); return; } lock(filled()); }
-  var hint=document.createElement('div'); hint.className='lock-hint'; hint.textContent='\u270B Double-click a panel to change details';
+  var hint=document.createElement('div'); hint.className='lock-hint'; hint.textContent='\u270B Double-click once to edit \u00b7 press Esc when done';
   document.body.appendChild(hint);
   var t; function soon(ms){clearTimeout(t); t=setTimeout(decide,ms||1400);}
-  if(NAME) new MutationObserver(function(){soon(1400);}).observe(NAME,{childList:true,characterData:true,subtree:true});
+  var lastName='';
+  if(NAME) new MutationObserver(function(){
+    var n=(NAME.innerText||'').trim(); if(n===lastName) return; lastName=n; soon(1400);
+  }).observe(NAME,{childList:true,characterData:true,subtree:true});
   document.addEventListener('change',function(e){ if(e.target&&e.target.id==='charSelect') soon(1600); });
   setTimeout(decide,2500);
   document.addEventListener('dblclick',function(e){
     if(!document.body.classList.contains('view-locked')||!e.target.closest('.panel')||e.target.closest('.status-circle')) return;
     lock(false);
-  });
-  document.addEventListener('click',function(e){
-    if(document.body.classList.contains('view-locked')||!hasChar()) return;
-    if(e.target.closest('.panel,.top-bar,.mark-affix-modal,[class*="modal"],[class*="drop"],option,select')) return;
-    if(filled()) lock(true);
   });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&hasChar()&&filled()) lock(true); });
 })();
