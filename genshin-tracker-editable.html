@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="af">
+<html lang="en">
 <head>
 <script>
 /* Trinity storage guard: voorkom "QuotaExceededError" (blaaier-stoor vol) wat Firebase laat misluk.
@@ -26,6 +26,8 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
 <title>Genshin Character Tracker</title>
 <style>
   /* ============================================================
@@ -491,6 +493,70 @@
   .row-space{ margin-top:16px; display:flex; gap:10px; }
 
   .section-title{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+
+  /* ============================================================
+     AWESOME UPDATE: dieselfde lyk as CharacterView / Training Guide
+     (glas, element-kleur, beweging; funksie bly presies dieselfde)
+     ============================================================ */
+  :root{ --gold:#f0d080; --ink:#f2f5fb; --soft:#b9c2d3; --line:rgba(255,255,255,.16); --glass:rgba(20,22,32,.46); }
+  body{ --elem:#b3a2ff; --elemRGB:179,162,255;
+    font-family:'Rajdhani',sans-serif; font-size:17px; color:var(--ink); }
+  body.elem-pyro   { --elem:#ff7a45; --elemRGB:255,122,69; }
+  body.elem-hydro  { --elem:#4cc9ff; --elemRGB:76,201,255; }
+  body.elem-anemo  { --elem:#6ef2c8; --elemRGB:110,242,200; }
+  body.elem-electro{ --elem:#c08bff; --elemRGB:192,139,255; }
+  body.elem-dendro { --elem:#a8e04a; --elemRGB:168,224,74; }
+  body.elem-cryo   { --elem:#9be8ff; --elemRGB:155,232,255; }
+  body.elem-geo    { --elem:#ffc85a; --elemRGB:255,200,90; }
+  body::after{ content:""; position:fixed; inset:-20%; z-index:-1; pointer-events:none;
+    background:radial-gradient(40% 40% at 20% 30%, rgba(var(--elemRGB),.16), transparent 70%),
+               radial-gradient(35% 35% at 80% 70%, rgba(110,170,255,.12), transparent 70%);
+    animation:awDrift 24s ease-in-out infinite alternate; }
+  ::-webkit-scrollbar{ width:8px; height:8px; } ::-webkit-scrollbar-track{ background:rgba(255,255,255,.06); }
+  ::-webkit-scrollbar-thumb{ background:rgba(var(--elemRGB),.7); border-radius:10px; }
+
+  .panel, .summary-strip{ background:var(--glass); border:1px solid var(--line);
+    backdrop-filter:blur(14px) saturate(1.2); -webkit-backdrop-filter:blur(14px) saturate(1.2);
+    box-shadow:0 16px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.14); }
+  .panel{ border-radius:20px; border-left:4px solid var(--elem);
+    transition:border-color .3s, box-shadow .3s; animation:awPanelIn .55s cubic-bezier(.2,.8,.2,1) backwards; }
+  .panel:hover{ border-color:rgba(var(--elemRGB),.6);
+    box-shadow:0 16px 40px rgba(0,0,0,.4), 0 0 24px rgba(var(--elemRGB),.2), inset 0 1px 0 rgba(255,255,255,.14); }
+  .panel:nth-of-type(2){animation-delay:.06s} .panel:nth-of-type(3){animation-delay:.12s} .panel:nth-of-type(4){animation-delay:.18s}
+  h2{ font-family:'Rajdhani',sans-serif; font-weight:700; font-size:21px; color:#fff; display:flex; align-items:center; gap:10px; }
+  h2::before{ content:""; width:5px; height:20px; border-radius:3px; background:var(--elem); box-shadow:0 0 10px var(--elem); flex:none; }
+  h1{ font-family:'Cinzel',serif; font-weight:900; letter-spacing:1.5px; font-size:24px; }
+  .muted, .field-label, th{ font-family:'Rajdhani',sans-serif; font-weight:600; }
+  .field-label{ font-size:12px; color:var(--soft); }
+
+  .summary-strip{ border-radius:14px; font-size:14px; font-weight:600; }
+  .summary-strip strong{ color:var(--elem); font-family:'Rajdhani',sans-serif; font-size:17px; }
+  .icon-btn{ border-color:var(--line); }
+  .icon-btn:hover{ border-color:var(--elem); box-shadow:0 0 14px rgba(var(--elemRGB),.4); }
+
+  input, select, textarea{ font-family:'Rajdhani',sans-serif; font-weight:600; font-size:15px; }
+  input:focus, select:focus, textarea:focus{ outline:none; border-color:var(--elem); box-shadow:0 0 0 3px rgba(var(--elemRGB),.22); }
+  .name-input{ font-family:'Cinzel',serif; font-weight:900; letter-spacing:1px; }
+  .char-header-avatar{ border:3px solid var(--elem); box-shadow:0 0 0 5px rgba(255,255,255,.10), 0 0 26px var(--elem); animation:awFloat 4s ease-in-out infinite; }
+
+  .add-row-btn, .art-set-add-btn{ color:var(--elem); border-color:rgba(var(--elemRGB),.55); background:rgba(var(--elemRGB),.12); transition:transform .15s, background .15s; }
+  .add-row-btn:hover, .art-set-add-btn:hover{ background:rgba(var(--elemRGB),.24); transform:translateY(-1px); }
+  .art-section-label, .art-side-title{ color:var(--elem); font-family:'Rajdhani',sans-serif; }
+  .art-card{ transition:transform .18s, border-color .18s, box-shadow .18s; }
+  .art-card:hover{ transform:translateY(-3px); border-color:rgba(var(--elemRGB),.55); box-shadow:0 10px 22px rgba(0,0,0,.35), 0 0 16px rgba(var(--elemRGB),.18); }
+  .art-set-chip{ background:rgba(var(--elemRGB),.14); border-color:rgba(var(--elemRGB),.5); }
+  tr{ transition:background .15s; } tbody tr:hover{ background:rgba(255,255,255,.05); }
+
+  .status-dot{ width:22px; height:22px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 2px rgba(255,255,255,.14), 0 2px 8px rgba(0,0,0,.35); }
+  .status-orange{ animation:awPulse 1.7s ease-out infinite; }
+  .status-dot.pop{ animation:awPop .45s ease !important; }
+
+  @keyframes awPanelIn{ from{ opacity:0; transform:translateY(18px) scale(.985); } to{ opacity:1; transform:none; } }
+  @keyframes awPop{ 0%{ transform:scale(.7); } 60%{ transform:scale(1.35); } 100%{ transform:scale(1); } }
+  @keyframes awPulse{ 0%{ box-shadow:0 0 0 0 rgba(255,165,31,.65); } 100%{ box-shadow:0 0 0 12px rgba(255,165,31,0); } }
+  @keyframes awFloat{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-5px); } }
+  @keyframes awDrift{ from{ transform:translate(-3%,-2%); } to{ transform:translate(4%,3%); } }
+  @media (prefers-reduced-motion: reduce){ *, *::before, *::after{ animation:none !important; transition:none !important; } }
 </style>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
@@ -528,7 +594,7 @@
 
   <div class="header-row">
     <h1>💜 Genshin Character Tracker
-      <button type="button" id="homeBtn" class="icon-btn" title="Terug na Dashboard">🏠</button>
+      <button type="button" id="homeBtn" class="icon-btn" title="Back to Dashboard">🏠</button>
     </h1>
     <div class="char-select-wrap">
       <span class="field-label">Character</span>
@@ -556,7 +622,7 @@
 
     <div id="emptyState">
       <div class="empty-icon">💜</div>
-      <div>Nog nie 'n character gekies nie</div>
+      <div>No character selected yet</div>
       <div style="font-size:13px;margin-top:6px;opacity:.7;">Select Character</div>
     </div>
 
@@ -767,12 +833,12 @@
       <div class="pin-popup-colors" id="pinPopupColors">
         <button type="button" class="pin-swatch pin-swatch-auto selected" data-color="" title="Outomaties (volgens emoji)"></button>
         <button type="button" class="pin-swatch" data-color="#f87171" style="background:#f87171" title="#f87171"></button><button type="button" class="pin-swatch" data-color="#fb923c" style="background:#fb923c" title="#fb923c"></button><button type="button" class="pin-swatch" data-color="#fbbf24" style="background:#fbbf24" title="#fbbf24"></button><button type="button" class="pin-swatch" data-color="#a3e635" style="background:#a3e635" title="#a3e635"></button><button type="button" class="pin-swatch" data-color="#4ade80" style="background:#4ade80" title="#4ade80"></button><button type="button" class="pin-swatch" data-color="#2dd4bf" style="background:#2dd4bf" title="#2dd4bf"></button><button type="button" class="pin-swatch" data-color="#7ecbf5" style="background:#7ecbf5" title="#7ecbf5"></button><button type="button" class="pin-swatch" data-color="#60a5fa" style="background:#60a5fa" title="#60a5fa"></button><button type="button" class="pin-swatch" data-color="#8b7bf7" style="background:#8b7bf7" title="#8b7bf7"></button><button type="button" class="pin-swatch" data-color="#c084fc" style="background:#c084fc" title="#c084fc"></button><button type="button" class="pin-swatch" data-color="#f472b6" style="background:#f472b6" title="#f472b6"></button><button type="button" class="pin-swatch" data-color="#e5e7eb" style="background:#e5e7eb" title="#e5e7eb"></button><button type="button" class="pin-swatch" data-color="#9ca3af" style="background:#9ca3af" title="#9ca3af"></button><button type="button" class="pin-swatch" data-color="#78350f" style="background:#78350f" title="#78350f"></button>
-        <label class="pin-color-custom" id="pinCustomColorWrap" title="Kies enige kleur">🎨 <input type="color" id="pinCustomColor" value="#8b7bf7"></label>
-        <button type="button" class="pin-eyedropper-btn" id="pinEyedropperBtn" title="Eyedropper – tik op enige plek op die skerm om daardie kleur te kies"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg> Dropper</button>
+        <label class="pin-color-custom" id="pinCustomColorWrap" title="Pick any colour">🎨 <input type="color" id="pinCustomColor" value="#8b7bf7"></label>
+        <button type="button" class="pin-eyedropper-btn" id="pinEyedropperBtn" title="Eyedropper – tap anywhere on the screen to pick that colour"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg> Dropper</button>
         <input type="text" id="pinHexInput" placeholder="#hex" maxlength="7" autocomplete="off" autocapitalize="off" spellcheck="false" title="Plak 'n hex-kode van 'n ander kleur-app, bv. #8b7bf7" style="width:84px;height:26px;padding:0 8px;font-size:12px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.3);border-radius:6px;color:#fff;">
       </div>
-      <div class="pin-popup-title" id="pinPopupTitle">✏️ Wysig nota</div>
-      <input type="text" id="pinPopupText" placeholder="Skryf jou nota... (begin met enige emoji, bv. 🐉 Max HP)" autocomplete="off">
+      <div class="pin-popup-title" id="pinPopupTitle">✏️ Edit note</div>
+      <input type="text" id="pinPopupText" placeholder="Write your note... (start with any emoji, e.g. 🐉 Max HP)" autocomplete="off">
       <div class="pin-popup-actions">
         <button type="button" class="btn" id="pinPopupSaveBtn">Save</button>
         <button type="button" class="filter-btn" id="pinPopupMoveBtn" style="display:none;" title="Skuif hierdie pen na 'n ander plek">📍 Skuif</button>
@@ -821,7 +887,7 @@
             </div>
             <div class="field-group grow">
               <span class="field-label">Role</span>
-              <input class="role-input" id="cRole" type="text" placeholder="Tik rol… (bv. Main DPS)" autocomplete="off">
+              <input class="role-input" id="cRole" type="text" placeholder="Type role… (e.g. Main DPS)" autocomplete="off">
             </div>
           </div>
         </div>
@@ -975,7 +1041,7 @@
         <div class="muted" id="pinModeHint" style="display:none; margin-bottom:10px;">
           Klik enige plek op die bladsy waar jy 'n nota wil sit... (Esc om te kanselleer)
         </div>
-        <div id="pinNotesList"><div class="muted">Nog geen notas nie — klik "📌 Add Note" en klik dan enige plek op die bladsy.</div></div>
+        <div id="pinNotesList"><div class="muted">No notes yet — click "📌 Add Note", then click anywhere on the page.</div></div>
       </div>
     </div>
 
@@ -1395,7 +1461,7 @@ function renderCharacterSelect(){
   sel.innerHTML = "";
   const ph = document.createElement("option");
   ph.value = "-1";
-  ph.textContent = ownedCharacterEntries().length ? "— Select Character —" : "— Geen Owned karakters (merk in Training Guide) —";
+  ph.textContent = ownedCharacterEntries().length ? "— Select Character —" : "— No Owned characters (mark them in Training Guide) —";
   sel.appendChild(ph);
   ownedCharacterEntries().forEach(({c, i})=>{
     const opt = document.createElement("option");
@@ -1663,7 +1729,7 @@ function updateLockAllButtons(){
     if (!btn) return;
     const allLocked = ARTIFACT_SLOTS.every(({key}) => c.artifacts[side][key].locked);
     btn.textContent = allLocked ? "🔒 Locked" : "🔓 Unlocked";
-    btn.title = allLocked ? "Klik om almal te ontsluit" : "Klik om almal te sluit";
+    btn.title = allLocked ? "Click to unlock all" : "Click to lock all";
   });
 }
 ["lockAllTarget","lockAllCurrent"].forEach(id=>{
@@ -2152,7 +2218,7 @@ function renderPinNotes(){
   // ---- little dots scattered over the page ----
   const layer = document.getElementById("pinMarkersLayer");
   layer.innerHTML = notes.map(n => `
-    <div class="pin-dot" data-id="${n.id}" style="${n.anchor === undefined ? `left:${n.xPct}%; top:${n.yPct}%; ` : ""}background:${noteColor(n)};" title="Dubbel-klik om terug te gaan na die nota">
+    <div class="pin-dot" data-id="${n.id}" style="${n.anchor === undefined ? `left:${n.xPct}%; top:${n.yPct}%; ` : ""}background:${noteColor(n)};" title="Double-click to go back to the note">
       ${n.emoji}
       <div class="pin-tooltip">${n.text.replace(/</g,"&lt;")}</div>
     </div>
@@ -2161,7 +2227,7 @@ function renderPinNotes(){
   // ---- coloured list, one line per note, with emoji ----
   const list = document.getElementById("pinNotesList");
   if (!notes.length){
-    list.innerHTML = `<div class="muted">Nog geen notas nie — klik "📌 Add Note" en klik dan enige plek op die bladsy.</div>`;
+    list.innerHTML = `<div class="muted">No notes yet — click "📌 Add Note", then click anywhere on the page.</div>`;
     return;
   }
   schedulePinPosition();
@@ -2170,9 +2236,9 @@ function renderPinNotes(){
       <span class="pin-list-dot" style="background:${noteColor(n)}"></span>
       <span class="pin-list-emoji">${n.emoji}</span>
       <span class="pin-list-text">${n.text.replace(/</g,"&lt;")}</span>
-      <button type="button" class="pin-list-edit" data-id="${n.id}" title="Wysig nota">✏️</button>
+      <button type="button" class="pin-list-edit" data-id="${n.id}" title="Edit note">✏️</button>
       <button type="button" class="pin-list-move" data-id="${n.id}" title="Skuif pen na 'n ander plek">📍</button>
-      <button type="button" class="pin-list-del" data-id="${n.id}" title="Verwyder nota">✕</button>
+      <button type="button" class="pin-list-del" data-id="${n.id}" title="Delete note">✕</button>
     </div>
   `).join("");
 }
@@ -2197,7 +2263,7 @@ function locateNote(id){
 
 let movingPinId = null;   // id van die pen wat jy nou skuif (null = niks)
 const PIN_HINT_ADD  = "Klik enige plek op die bladsy waar jy 'n nota wil sit... (Esc om te kanselleer)";
-const PIN_HINT_MOVE = "Klik die nuwe plek vir die pen... (Esc om te kanselleer)";
+const PIN_HINT_MOVE = "Click the new spot for the pin... (Esc to cancel)";
 function setPinMode(on){
   pinModeOn = on;
   if (!on) movingPinId = null;
@@ -2377,7 +2443,7 @@ document.getElementById("pinCustomColor").addEventListener("input", (e)=>{
       });
     }catch(err){
       cleanup();
-      toast("Kon nie die skerm lees nie (is jy aflyn?). Gebruik die 🎨 kleurkieser.");
+      toast("Couldn't read the screen (are you offline?). Use the 🎨 colour picker.");
       return;
     }
     const ctx = shot.getContext("2d", { willReadFrequently: true });
@@ -2397,7 +2463,7 @@ document.getElementById("pinCustomColor").addEventListener("input", (e)=>{
     loupe.style.cssText = "position:fixed;z-index:10000;width:110px;height:110px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 16px rgba(0,0,0,.6);pointer-events:none;display:none;";
     document.body.append(overlay, loupe);
     const lctx = loupe.getContext("2d");
-    msg.textContent = "Hou en sleep jou vinger oor die skerm, laat los om die kleur te kies";
+    msg.textContent = "Hold and drag your finger over the screen, release to pick the colour";
 
     function move(ev){
       const r = sampleAt(ev.clientX, ev.clientY);
@@ -2418,7 +2484,7 @@ document.getElementById("pinCustomColor").addEventListener("input", (e)=>{
     overlay.addEventListener("pointerup", ev=>{
       const r = sampleAt(ev.clientX, ev.clientY);
       cleanup(); applyPicked(r.hex);
-      toast("Kleur gekies: " + r.hex.toUpperCase());
+      toast("Colour picked: " + r.hex.toUpperCase());
     });
     overlay.addEventListener("pointercancel", cleanup);
   }
@@ -2803,6 +2869,28 @@ window.onFirebaseTrackerReady = function(uid){
   loadCharacterData();
   const ownedNames = syncWithTrainingGuide();
   openCharacter(-1); // start empty — wait until a character is clicked
+})();
+</script>
+<script>
+/* Element-kleur: volg die gekose Element van die karakter */
+(function(){
+  var sel=document.getElementById('cElement'); if(!sel) return;
+  var last='';
+  function apply(){
+    var v=(sel.value||'').toLowerCase(); if(v===last) return; last=v;
+    document.body.className=document.body.className.replace(/\belem-\w+/g,'').trim();
+    if(v) document.body.classList.add('elem-'+v);
+  }
+  sel.addEventListener('change',apply);
+  setInterval(apply,700); setTimeout(apply,300);
+  /* klein pop wanneer 'n status-kolletjie verander */
+  var seen=new WeakMap();
+  setInterval(function(){
+    document.querySelectorAll('.status-dot').forEach(function(d){
+      var k=d.className; if(seen.has(d)&&seen.get(d)!==k){ d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop'); setTimeout(function(){d.classList.remove('pop');},500); }
+      seen.set(d,d.className.replace(/\bpop\b/,'').trim());
+    });
+  },500);
 })();
 </script>
 </body>
