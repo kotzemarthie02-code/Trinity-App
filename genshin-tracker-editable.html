@@ -565,6 +565,14 @@
   .summary-strip{ flex:1 0 auto; flex-wrap:nowrap; white-space:nowrap; gap:6px; font-size:14px; padding:8px 12px; min-width:0; }
   .summary-strip strong{ font-size:16px; margin-right:2px; }
   .summary-strip span{ white-space:nowrap; }
+
+  /* Summary strip: same row as the title + Character select (right side), one line */
+  .header-row{ gap:10px 12px; }
+  h1{ font-size:20px; letter-spacing:.3px; gap:8px; }
+  .char-select-wrap{ gap:6px; }
+  .char-select-wrap select{ min-width:140px; }
+  .summary-strip{ flex:1 1 auto; justify-content:center; gap:5px; font-size:12.5px; padding:7px 10px; }
+  .summary-strip strong{ font-size:14.5px; margin-right:1px; }
 </style>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
