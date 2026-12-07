@@ -557,6 +557,14 @@
   @keyframes awFloat{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-5px); } }
   @keyframes awDrift{ from{ transform:translate(-3%,-2%); } to{ transform:translate(4%,3%); } }
   @media (prefers-reduced-motion: reduce){ *, *::before, *::after{ animation:none !important; transition:none !important; } }
+
+  /* Summary strip: always ONE line */
+  .header-row{ gap:12px 14px; }
+  h1{ font-size:21px; letter-spacing:.5px; white-space:nowrap; }
+  .char-select-wrap select{ min-width:150px; }
+  .summary-strip{ flex:1 0 auto; flex-wrap:nowrap; white-space:nowrap; gap:6px; font-size:14px; padding:8px 12px; min-width:0; }
+  .summary-strip strong{ font-size:16px; margin-right:2px; }
+  .summary-strip span{ white-space:nowrap; }
 </style>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
