@@ -247,6 +247,51 @@
         @media (max-width:760px) { #tasks { grid-template-columns:1fr; } }
 
 
+        /* ===== List view: portrait circle + element + name | status circle | LV | done mark ===== */
+        .view-btn { flex:0 0 auto; width:34px; height:34px; border-radius:8px; border:1px solid var(--line); background:rgba(255,255,255,.10); color:var(--ink);
+            font-size:16px; cursor:pointer; transition:background .15s, transform .15s, border-color .15s; }
+        .view-btn:hover { transform:translateY(-1px); border-color:var(--gold); }
+        .view-btn.on { background:linear-gradient(180deg,#fff1b8,var(--gold)); color:#1b1608; }
+        .list-view { display:none; flex-direction:column; gap:8px; }
+        .list-mode .character-grid { display:none; }
+        .list-mode .list-view { display:flex; }
+        .list-tabs { display:flex; align-items:center; gap:8px; margin-bottom:2px; }
+        .list-tabs button { font-family:'Rajdhani',sans-serif; font-weight:700; font-size:14px; color:var(--ink); background:rgba(255,255,255,.10);
+            border:1px solid var(--line); border-radius:999px; padding:4px 14px; cursor:pointer; transition:background .15s; }
+        .list-tabs button.on { background:rgba(240,208,128,.25); border-color:var(--gold); color:var(--gold); }
+        .list-count { margin-left:auto; font-weight:700; font-size:14px; color:var(--soft); }
+        .list-row { --el:#f0d080; display:grid; grid-template-columns:54px minmax(0,1fr) auto auto 26px; align-items:center; gap:12px;
+            padding:8px 12px 8px 10px; border-radius:14px; cursor:pointer; background:var(--glass); border:1px solid var(--line); border-left:4px solid var(--el);
+            backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); box-shadow:0 4px 12px rgba(0,0,0,.28);
+            transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease; animation:rowIn .45s cubic-bezier(.2,.8,.2,1) backwards; animation-delay:calc(var(--i,0) * 18ms); }
+        .list-row[data-e="Anemo"]{--el:#5fe0b8} .list-row[data-e="Geo"]{--el:#f2c14e} .list-row[data-e="Electro"]{--el:#bf8cff}
+        .list-row[data-e="Dendro"]{--el:#98e04a} .list-row[data-e="Hydro"]{--el:#5aa9ff} .list-row[data-e="Pyro"]{--el:#ff7a52} .list-row[data-e="Cryo"]{--el:#8be4ff}
+        .list-row:hover { transform:translateX(4px); border-color:var(--el); box-shadow:0 8px 20px rgba(0,0,0,.38), 0 0 14px var(--el); }
+        .list-row.sel { border-color:var(--el); box-shadow:0 0 0 2px var(--el), 0 0 16px var(--el); }
+        .list-row.unowned { filter:grayscale(.9) brightness(.75); }
+        .list-row.unowned:hover { filter:none; }
+        .lr-pic { width:54px; height:54px; border-radius:50%; background-size:cover; background-position:center; border:3px solid var(--el); box-shadow:0 0 12px var(--el); }
+        .lr-main { min-width:0; display:flex; flex-direction:column; line-height:1.15; }
+        .lr-name { font-weight:700; font-size:18px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .lr-el { font-weight:700; font-size:13px; color:var(--el); letter-spacing:.5px; }
+        .lr-circle { width:46px; height:46px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 2px rgba(255,255,255,.14), 0 2px 8px rgba(0,0,0,.35);
+            display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.7); }
+        .lr-lv { font-weight:700; font-size:16px; color:var(--gold); text-align:right; white-space:nowrap; }
+        .lr-lv.none { color:var(--soft); font-weight:600; }
+        .lr-mark { width:24px; height:24px; border-radius:50%; background:#2f9e6b; border:2px solid #fff; color:#fff; font-size:13px; font-weight:700;
+            display:flex; align-items:center; justify-content:center; animation:doneGlow 2.6s ease-in-out infinite; }
+        .task-title .task-sub { min-width:0; margin-left:8px; font-size:15px; }
+        /* List mode: guide panel hidden, list gets the whole screen, rows are view-only */
+        .list-active .training-guide { display:none !important; }
+        .list-active .grid-wrapper { flex:1 1 100%; max-width:900px; margin:0 auto; }
+        .list-row { cursor:default; }
+        .list-row:hover { transform:none; }
+        .lr-status { display:flex; align-items:center; gap:10px; }
+        .lr-dots { display:flex; gap:5px; }
+        .lr-dot { width:15px; height:15px; border-radius:50%; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.35); }
+        .lr-lv { min-width:90px; }
+        .list-empty { padding:24px; text-align:center; color:var(--soft); font-weight:600; }
+
         /* Beweging */
         @keyframes cardIn   { from { opacity:0; transform:translateY(16px) scale(.94); } to { opacity:1; transform:none; } }
         @keyframes rowIn    { from { opacity:0; transform:translateX(-18px); } to { opacity:1; transform:none; } }
@@ -270,8 +315,17 @@
             <select id="f-rarity" onchange="filter()"><option value="all">Rarity</option><option value="5">5 Star</option><option value="4">4 Star</option></select>
             <select id="f-element" onchange="filter()"><option value="all">Element</option><option value="Anemo">Anemo</option><option value="Geo">Geo</option><option value="Electro">Electro</option><option value="Dendro">Dendro</option><option value="Hydro">Hydro</option><option value="Pyro">Pyro</option><option value="Cryo">Cryo</option></select>
             <select id="f-owned" onchange="filter()"><option value="all">Own</option><option value="owned" selected>Owned</option><option value="unowned">Unowned</option></select>
+            <button class="view-btn" id="viewBtn" onclick="toggleListView()" title="List of owned characters" aria-label="Toggle list view">☰</button>
         </div>
         <div class="character-grid" id="grid"></div>
+        <div class="list-view" id="list-view">
+            <div class="list-tabs">
+                <button class="on" data-f="all" onclick="setListFilter('all')">All</button>
+                <button data-f="done" onclick="setListFilter('done')">✓ Done</button>
+                <span class="list-count" id="list-count"></span>
+            </div>
+            <div id="list-rows" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
     </div>
     
     <div class="training-guide" id="guide-box" style="display:none;">
@@ -556,6 +610,7 @@ window.syncFirebase = function() {
             checkAllDoneUI(name);
             updateCardLV(name);
         });
+        if (window.renderList) window.renderList();
     }
 
     Object.keys(window.characters).forEach(name => {
@@ -596,11 +651,12 @@ window.syncFirebase = function() {
                 row.setAttribute('data-task', t);
                 const lines = taskLines(t, name).map(l => `
                     <div class="task-line">
-                        ${l.sub ? `<span class="task-sub r${l.sub.length}">${l.sub}</span>` : ''}
+                        
                         <div class="status-circle" id="${circleId(l.key)}" style="cursor:default;" title="Shows status from CharacterView"></div>
                         <span class="task-state" id="${circleId(l.key).replace('tg-circle-', 'tg-state-')}"></span>
                     </div>`).join('');
-                row.innerHTML = `<div class="task-title">${t}</div>${lines}`;
+                const subL = taskLines(t, name).find(l => l.sub);
+                row.innerHTML = `<div class="task-title">${t}${subL ? ` <span class="task-sub r${subL.sub.length}">${subL.sub}</span>` : ''}</div>${lines}`;
                 tBox.appendChild(row);
             });
 
@@ -613,6 +669,62 @@ window.syncFirebase = function() {
     });
 
     // taskToCircleIndex no longer needed - colors read from guideProgress
+
+
+    // ===== List view =====
+    const CORE_TASKS = ["Character", "Weapons [Now]", "Artifacts", "Talents", "Ascension"];
+    let listMode = false, listFilter = 'all';
+    function overallStatus(name) {
+        const prog = window.guideProgress[name] || {};
+        if (CORE_TASKS.every(t => taskStatus(prog, t) === 1)) return 1;
+        const all = TASK_LIST.map(t => groupStatus(t, name, prog));
+        if (all.some(v => v === 3 || v === 1)) return 3;
+        if (all.some(v => v === 2)) return 2;
+        return 0;
+    }
+    window.toggleListView = function() {
+        listMode = !listMode;
+        if (listMode) window.closeGuide();
+        document.querySelector('.main-container').classList.toggle('list-active', listMode);
+        document.querySelector('.grid-wrapper').classList.toggle('list-mode', listMode);
+        document.getElementById('viewBtn').classList.toggle('on', listMode);
+        window.renderList();
+    };
+    window.setListFilter = function(f) {
+        listFilter = f;
+        document.querySelectorAll('.list-tabs button').forEach(b => b.classList.toggle('on', b.dataset.f === f));
+        window.renderList();
+    };
+    window.renderList = function() {
+        if (!listMode) return;
+        const r = document.getElementById('f-rarity').value, e = document.getElementById('f-element').value;
+        const box = document.getElementById('list-rows'); box.innerHTML = '';
+        let n = 0, i = 0;
+        Object.keys(window.characters).forEach(name => {
+            const c = window.characters[name];
+            if (!c.o || !((r === 'all' || String(c.r) === r) && (e === 'all' || c.e === e))) return;
+            const st = overallStatus(name);
+            if (listFilter === 'done' && st !== 1) return;
+            const lv = getCharLV(name);
+            const lvTxt = lv && lv.from ? (lv.to ? `LV ${lv.from} → ${lv.to}` : `LV ${lv.from}`) : 'LV —';
+            const row = document.createElement('div');
+            row.className = 'list-row';
+            row.dataset.e = c.e; row.style.setProperty('--i', Math.min(i++, 30));
+            const img = name.includes('Traveler') ? c.e + '1.jpg' : name + '1.jpg';
+            const prog = window.guideProgress[name] || {};
+            const doneN = TASK_LIST.filter(t => groupStatus(t, name, prog) === 1).length;
+            const dots = TASK_LIST.map(t => { const g = groupStatus(t, name, prog); return `<i class="lr-dot" style="background:${GUIDE_COLORS[g]}" title="${t}: ${STATE_TXT[g]}"></i>`; }).join('');
+            row.innerHTML = `
+                <div class="lr-pic" style="background-image:url('${img}')"></div>
+                <div class="lr-main"><span class="lr-name">${name}</span><span class="lr-el">${c.e}</span></div>
+                <div class="lr-lv ${lv && lv.from ? '' : 'none'}">${lvTxt}</div>
+                <div class="lr-status"><div class="lr-circle" style="background:${GUIDE_COLORS[st]};" title="${STATE_TXT[st]}">${doneN}/${TASK_LIST.length}</div><div class="lr-dots">${dots}</div></div>
+                <div>${st === 1 ? '<div class="lr-mark" title="All done">✓</div>' : ''}</div>`;
+            box.appendChild(row); n++;
+        });
+        if (!n) box.innerHTML = '<div class="list-empty">' + (listFilter === 'done' ? 'No finished characters yet' : 'No characters match') + '</div>';
+        document.getElementById('list-count').textContent = n + ' shown';
+    };
 
     function checkAllDoneUI(charName) {
         const card = document.getElementById('card-'+charName.replace(/\s+/g,'-'));
