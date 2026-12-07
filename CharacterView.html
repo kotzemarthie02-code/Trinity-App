@@ -29,6 +29,8 @@
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
     <link rel="apple-touch-icon" sizes="180x180" href="favicon-180.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
     <title>🎯 Character Tracker</title>
     <style>
         body {
@@ -613,6 +615,63 @@
         }
         body.view-locked.has-char .keep-layout .vs-hide { display:none !important; }
         body.view-locked.has-char .keep-layout .vs-blank { visibility:hidden; }
+        /* ═════════ TRAINING-GUIDE LYK: glas, element-kleur, beweging ═════════ */
+        :root { --gold:#f0d080; --ink:#f2f5fb; --soft:#b9c2d3; --line:rgba(255,255,255,.16); --glass:rgba(20,22,32,.46); }
+        body { font-family:'Rajdhani',sans-serif; font-size:17px; color:var(--ink); }
+        body::after { content:""; position:fixed; inset:-20%; z-index:-1; pointer-events:none;
+            background:radial-gradient(40% 40% at 20% 30%, rgba(var(--elemRGB),.16), transparent 70%),
+                       radial-gradient(35% 35% at 80% 70%, rgba(110,170,255,.12), transparent 70%);
+            animation:cvDrift 24s ease-in-out infinite alternate; }
+        ::-webkit-scrollbar { width:8px; } ::-webkit-scrollbar-track { background:rgba(255,255,255,.06); }
+        ::-webkit-scrollbar-thumb { background:rgba(var(--elemRGB),.7); border-radius:10px; }
+
+        .top-bar { background:var(--glass); border:1px solid var(--line); border-radius:14px; padding:12px;
+            backdrop-filter:blur(14px) saturate(1.2); -webkit-backdrop-filter:blur(14px) saturate(1.2); box-shadow:inset 0 1px 0 rgba(255,255,255,.14); }
+        .char-label { font-family:'Rajdhani',sans-serif; font-weight:700; }
+        #charSelect { font-family:'Rajdhani',sans-serif; font-size:16px; background:rgba(255,255,255,.10); border:1px solid var(--line); }
+        #charSelect option { color:#111; }
+
+        .panel { background:var(--glass); border:1px solid var(--line); border-radius:20px;
+            backdrop-filter:blur(14px) saturate(1.2); -webkit-backdrop-filter:blur(14px) saturate(1.2);
+            box-shadow:0 16px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.14);
+            animation:cvPanelIn .55s cubic-bezier(.2,.8,.2,1) backwards; }
+        .panel:hover { border-color:rgba(var(--elemRGB),.6); box-shadow:0 16px 40px rgba(0,0,0,.4), 0 0 24px rgba(var(--elemRGB),.2), inset 0 1px 0 rgba(255,255,255,.14); }
+        .panel:not(#mainPanel) { border-left:4px solid var(--pst, var(--elem)); }
+        .panel:nth-of-type(2){animation-delay:.06s} .panel:nth-of-type(3){animation-delay:.12s} .panel:nth-of-type(4){animation-delay:.18s}
+        .panel h2 { font-family:'Rajdhani',sans-serif; font-weight:700; font-size:22px; color:#fff; }
+        h3, .tracker-section-title { font-family:'Rajdhani',sans-serif; font-weight:700; letter-spacing:.5px; }
+
+        #charName { font-family:'Cinzel',serif !important; font-weight:900 !important; letter-spacing:1.5px;
+            background:linear-gradient(90deg,#fff,var(--elem),#fff); background-size:200% 100%; -webkit-background-clip:text; background-clip:text;
+            -webkit-text-fill-color:transparent; color:transparent !important; animation:cvShine 5s linear infinite; }
+        .pic-box { border:3px solid var(--elem); box-shadow:0 0 0 5px rgba(255,255,255,.10), 0 0 26px var(--elem); animation:cvFloat 4s ease-in-out infinite; }
+
+        select, input[type="text"] { font-family:'Rajdhani',sans-serif; font-weight:600; }
+
+        /* Status-sirkels: dieselfde kleure en klik, nou met guide-lyk + pop */
+        .status-circle { width:30px; height:30px; border:2px solid #fff; box-shadow:0 0 0 2px rgba(255,255,255,.14), 0 2px 8px rgba(0,0,0,.35); }
+        .status-circle[style*="255, 152, 0"] { animation:cvPulse 1.7s ease-out infinite; }
+        .status-circle.pop { animation:cvPop .45s ease !important; }
+        .panel[data-st="g"]:not(#mainPanel) { background:linear-gradient(rgba(76,175,80,.12), rgba(76,175,80,.12)), var(--glass); }
+        .panel[data-st="o"]:not(#mainPanel) { background:linear-gradient(rgba(255,152,0,.11), rgba(255,152,0,.11)), var(--glass); }
+        .panel[data-st="r"]:not(#mainPanel) { background:linear-gradient(rgba(244,67,54,.10), rgba(244,67,54,.10)), var(--glass); }
+
+        .confetti { position:fixed; width:9px; height:14px; border-radius:2px; z-index:99998; pointer-events:none; animation:cvConfetti 1.5s cubic-bezier(.15,.7,.3,1) forwards; }
+        @keyframes cvConfetti { 0% { transform:translate(0,0) rotate(0); opacity:1; } 100% { transform:translate(var(--dx),var(--dy)) rotate(var(--rot)); opacity:0; } }
+        @keyframes cvPanelIn { from { opacity:0; transform:translateY(18px) scale(.985); } to { opacity:1; transform:none; } }
+        @keyframes cvPop { 0% { transform:scale(.7); } 60% { transform:scale(1.35); box-shadow:0 0 22px currentColor; } 100% { transform:scale(1); } }
+        @keyframes cvPulse { 0% { box-shadow:0 0 0 0 rgba(255,165,31,.65); } 100% { box-shadow:0 0 0 12px rgba(255,165,31,0); } }
+        @keyframes cvFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-5px); } }
+        @keyframes cvShine { from { background-position:0% 0; } to { background-position:200% 0; } }
+        @keyframes cvDrift { from { transform:translate(-3%,-2%); } to { transform:translate(4%,3%); } }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+        /* ═════ Lees-modus: sodra details ingevul is, wys net lees-details (geen Edit-knoppie nie) ═════ */
+        body.view-locked .panel > .status-circle { display:block !important; }
+        body.view-locked.has-char .panel.keep-layout { cursor:default; }
+        .lock-hint { position:fixed; left:50%; bottom:18px; transform:translate(-50%,20px); opacity:0; pointer-events:none; z-index:99990;
+            background:rgba(0,0,0,.82); border:1px solid var(--line); border-radius:12px; padding:8px 16px; font-size:14px; font-weight:600; color:var(--soft);
+            transition:all .35s; backdrop-filter:blur(6px); }
+        body.view-locked.has-char .lock-hint { opacity:.85; transform:translate(-50%,0); }
     </style>
 </head>
 <body>
@@ -690,16 +749,6 @@
 <div class="field"><label>LV:</label>
         <div style="display:flex; gap:5px;"><select class="lv-drop"></select>→<select class="lv-drop"></select></div>
     </div>
-
-    <div class="field" style="margin-top:15px;"><label>Enemy Material:</label>
-        <div class="repeater" data-group="wnInfoMat">
-            <div class="repeater-row">
-                <select class="mat-drop"></select>
-                <input type="text" class="total-input" placeholder="Total">
-            </div>
-        </div>
-        <button type="button" class="repeater-add-btn" onclick="repeaterAdd('wnInfoMat')">+ Add</button>
-    </div>
 </div>
 
 <div class="weapon-col">
@@ -721,6 +770,24 @@
             </div>
         </div>
         <button type="button" class="repeater-add-btn" onclick="repeaterAdd('wnEnemyType')">+ Add</button>
+    </div>
+    <div class="field" style="margin-top:10px;"><label>Enemy Material:</label>
+        <div class="repeater" data-group="wnInfoMat">
+            <div class="repeater-row">
+                <select class="mat-drop"></select>
+                <input type="text" class="total-input" placeholder="Total">
+            </div>
+        </div>
+        <button type="button" class="repeater-add-btn" onclick="repeaterAdd('wnInfoMat')">+ Add</button>
+    </div>
+    <div class="field" style="margin-top:10px;">
+        <label>Enemy Type:</label>
+        <div class="repeater" data-group="wnInfoType">
+            <div class="repeater-row">
+                <select class="enemy-type-list"></select>
+            </div>
+        </div>
+        <button type="button" class="repeater-add-btn" onclick="repeaterAdd('wnInfoType')">+ Add</button>
     </div>
 </div>
 
@@ -1466,6 +1533,7 @@ const REPEATER_CONFIG = {
     wnInfoMat:    [{ type:'select', cls:'mat-drop',               list:()=>enemyMaterials },       { type:'input', cls:'total-input' }],
     wnEnemyMat:   [{ type:'select', cls:'mat-drop',               list:()=>enemyMaterials },       { type:'input', cls:'total-input' }],
     wnEnemyType:  [{ type:'select', cls:'enemy-type-list',        list:()=>enemyList }],
+    wnInfoType:   [{ type:'select', cls:'enemy-type-list',        list:()=>enemyList }],
     wnDomainMat:  [{ type:'select', cls:'dom-mat-drop',           list:()=>domainMaterials },      { type:'input', cls:'total-input' }],
     talEnemyMat:  [{ type:'select', cls:'talent-enemy-mat-drop',  list:()=>ascendEnemyMaterials }, { type:'input', cls:'total-input' }],
     talEnemyType: [{ type:'select', cls:'talent-ascend-enemy-type', list:()=>enemyTypes }],
@@ -1931,44 +1999,6 @@ window.onload = async () => {
   setTimeout(panels,600);
 })();
 
-/* ═════════ EDIT / SAVE MODE ═════════ */
-(function(){
-  var editing=false;
-  var NAMES=['Character','Weapon','Artifacts','Talents','Ascend','Future'];
-  var HEX={'rgb(76, 175, 80)':'#4ade80','rgb(255, 152, 0)':'#fbbf24','rgb(244, 67, 54)':'#f87171'};
-  function hasChar(){var el=document.getElementById('charName');if(!el)return false;var n=(el.innerText||'').trim();return !!n&&n!=='-'&&n!=='Character Name';}
-  function setMode(on){
-    editing=on; document.body.classList.toggle('view-locked',!on);
-    var b=document.getElementById('editSaveBtn'); if(!b) return;
-    b.classList.toggle('editing',on); b.textContent=on?'💾 Save':'✏️ Edit';
-  }
-  function toast(){
-    var t=document.getElementById('saveToast');
-    if(!t){t=document.createElement('div');t.id='saveToast';document.body.appendChild(t);}
-    var cs=document.querySelectorAll('.panel .status-circle');
-    var h='<span>✅ Saved</span>';
-    Array.prototype.forEach.call(cs,function(c,i){
-      var col=HEX[getComputedStyle(c).backgroundColor]||'#666';
-      h+='<span class="st"><span class="sd" style="background:'+col+'"></span>'+(NAMES[i]||'')+'</span>';
-    });
-    t.innerHTML=h; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove('show');},4200);
-  }
-  function init(){
-    var bar=document.querySelector('.top-bar'); if(!bar||document.getElementById('editSaveBtn')) return;
-    var b=document.createElement('button'); b.id='editSaveBtn'; b.textContent='✏️ Edit';
-    b.onclick=async function(){
-      if(!hasChar()) return;
-      if(!editing){ setMode(true); return; }
-      try{ if(typeof autoSave==='function') await autoSave(); }catch(e){ console.error(e); }
-      setMode(false); try{ if(window._vsRefresh) window._vsRefresh(); if(window._vsHide) window._vsHide(); }catch(e){ console.warn(e); } toast();
-    };
-    bar.appendChild(b);
-    document.body.classList.add('view-locked');
-    document.addEventListener('change',function(e){ if(e.target&&e.target.id==='charSelect') setMode(false); });
-  }
-  init(); setTimeout(init,500);
-})();
-
 /* ═════════ VIEW MODE SUMMARY BUILDER (character sheet) ═════════ */
 (function(){
   var SKIP={'':1,'select':1,'-':1,'--':1,'select...':1};
@@ -2054,9 +2084,9 @@ window.onload = async () => {
     var wn=g(p,'#nowWeaponDrop'); if(wn) info.push(rowH('Weapon Name',wn));
     var wt=g(p,'.weapon-type-drop'); if(wt) info.push(rowH('Weapon Type',wt));
     if(lv.length) info.push(rowH('LV',lv.join(' → ')));
-    var infoMats=rep(p,'wnInfoMat').map(function(m){return rowH('Enemy Material',fmt(m));});
     var types=rep(p,'wnEnemyType').map(function(x){return x.m;}).filter(Boolean);
-    var en=infoMats.concat(pairRows(rep(p,'wnEnemyMat'),types));
+    var types2=rep(p,'wnInfoType').map(function(x){return x.m;}).filter(Boolean);
+    var en=pairRows(rep(p,'wnEnemyMat'),types).concat(pairRows(rep(p,'wnInfoMat'),types2));
     var dom=rep(p,'wnDomainMat').map(function(m){return rowH('Domain Material',fmt(m));});
     var dt=g(p,'.domain-list-drop'); if(dt) dom.push(rowH('Domain Type',dt));
     var dy=g(p,'.days-drop'); if(dy) dom.push(rowH('Days',dy));
@@ -2122,6 +2152,67 @@ window.onload = async () => {
   }
   window._vsHide=run;
   setInterval(run,700); setTimeout(run,500);
+})();
+</script>
+<script>
+/* Klik-effek op status-sirkels (kleurwisseling self onveranderd) */
+(function(){
+  var CORE=5;
+  document.addEventListener('click',function(e){
+    var c=e.target.closest&&e.target.closest('.panel .status-circle'); if(!c) return;
+    c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
+    setTimeout(function(){
+      var all=document.querySelectorAll('.panel .status-circle');
+      var core=Array.prototype.slice.call(all,0,CORE);
+      var ok=core.length===CORE&&core.every(function(x){return getComputedStyle(x).backgroundColor==='rgb(76, 175, 80)';});
+      var b=document.body;
+      if(ok&&!b._done){ b._done=1; burst(c); } else if(!ok){ b._done=0; }
+    },350);
+  });
+  function burst(c){
+    var r=c.getBoundingClientRect(), col=getComputedStyle(document.body).getPropertyValue('--elem').trim()||'#f0d080';
+    for(var i=0;i<36;i++){
+      var p=document.createElement('i'); p.className='confetti';
+      p.style.left=(r.left+r.width/2)+'px'; p.style.top=(r.top+r.height/2)+'px';
+      p.style.background=[col,'#ffd35a','#fff','#4ade80'][i%4];
+      p.style.setProperty('--dx',(Math.random()*520-260)+'px'); p.style.setProperty('--dy',(Math.random()*360-60)+'px');
+      p.style.setProperty('--rot',(Math.random()*720-360)+'deg');
+      document.body.appendChild(p); (function(n){setTimeout(function(){n.remove();},1600);})(p);
+    }
+  }
+})();
+</script>
+<script>
+/* Outomatiese lees-/invul-modus: leeg = invul, ingevul = net lees. Dubbelklik op 'n paneel om te verander; klik daarbuite om weer te sluit. */
+(function(){
+  var NAME=document.getElementById('charName');
+  function hasChar(){var n=NAME&&(NAME.innerText||'').trim();return !!n&&n!=='-'&&n!=='Character Name';}
+  function filled(){
+    var f=document.querySelectorAll('.panel select:not(#starSelectDrop), .panel input[type="text"]');
+    for(var i=0;i<f.length;i++){var v=(f[i].value||'').trim(); if(v&&v!=='-') return true;}
+    return false;
+  }
+  function lock(on){
+    document.body.classList.toggle('view-locked',on);
+    if(on){ try{ if(window._vsRefresh) window._vsRefresh(); if(window._vsHide) window._vsHide(); }catch(e){ console.warn(e); } }
+  }
+  function decide(){ if(!hasChar()){ lock(false); return; } lock(filled()); }
+  var hint=document.createElement('div'); hint.className='lock-hint'; hint.textContent='\u270B Double-click a panel to change details';
+  document.body.appendChild(hint);
+  var t; function soon(ms){clearTimeout(t); t=setTimeout(decide,ms||1400);}
+  if(NAME) new MutationObserver(function(){soon(1400);}).observe(NAME,{childList:true,characterData:true,subtree:true});
+  document.addEventListener('change',function(e){ if(e.target&&e.target.id==='charSelect') soon(1600); });
+  setTimeout(decide,2500);
+  document.addEventListener('dblclick',function(e){
+    if(!document.body.classList.contains('view-locked')||!e.target.closest('.panel')||e.target.closest('.status-circle')) return;
+    lock(false);
+  });
+  document.addEventListener('click',function(e){
+    if(document.body.classList.contains('view-locked')||!hasChar()) return;
+    if(e.target.closest('.panel,.top-bar,.mark-affix-modal,[class*="modal"],[class*="drop"],option,select')) return;
+    if(filled()) lock(true);
+  });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&hasChar()&&filled()) lock(true); });
 })();
 </script>
 </body>
