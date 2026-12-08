@@ -986,7 +986,7 @@
             </div>
             <div style="display:flex;flex-direction:column;gap:15px;justify-content:flex-end;padding-bottom:10px;min-width:260px;">
                 <div class="field" style="margin-bottom:0;"><label>Days:</label><select class="days-drop wea-days-drop"></select></div>
-                <div class="field" style="margin-bottom:0;"><label>Mystic Enhancement Ore:</label><div style="display:flex;align-items:center;gap:5px;"><span style="font-size:12px;">Total:</span><input type="text" style="width:100px;"></div></div>
+                <div class="field" style="margin-bottom:0;"><label>Mystic Enhancement Ore:</label><div style="display:flex;align-items:center;gap:5px;"><span style="font-size:12px;">Total:</span><input type="text" class="mystic-ore-input" style="width:100px;"></div></div>
                 <div class="field" style="margin-bottom:0;"><label>Domain Type:</label><select class="future-domain-type-drop"></select></div>
             </div>
         </div>
@@ -1035,7 +1035,7 @@
             </div>
             <div style="display:flex;flex-direction:column;gap:15px;justify-content:flex-end;padding-bottom:10px;min-width:260px;">
                 <div class="field" style="margin-bottom:0;"><label>Days:</label><select class="days-drop wea-days-drop"></select></div>
-                <div class="field" style="margin-bottom:0;"><label>Mystic Enhancement Ore:</label><div style="display:flex;align-items:center;gap:5px;"><span style="font-size:12px;">Total:</span><input type="text" style="width:100px;"></div></div>
+                <div class="field" style="margin-bottom:0;"><label>Mystic Enhancement Ore:</label><div style="display:flex;align-items:center;gap:5px;"><span style="font-size:12px;">Total:</span><input type="text" class="mystic-ore-input" style="width:100px;"></div></div>
                 <div class="field" style="margin-bottom:0;"><label>Domain Type:</label><select class="future-domain-type-drop"></select></div>
             </div>
         </div>
@@ -2106,7 +2106,7 @@ window.onload = async () => {
     });
     var dom=rep(act,act.id==='star5-content'?'fut5Domain':'fut4Domain').map(function(m){return rowH('Domain Material',fmt(m));});
     var dy=g(act,'.days-drop'); if(dy) dom.push(rowH('Days',dy));
-    var ore=act.querySelector('.domain-row-flex input'); if(ore&&ok(val(ore))) dom.push(rowH('Mystic Enhancement Ore',val(ore)));
+    var ore=act.querySelector('.mystic-ore-input'); if(ore&&ok(val(ore))) dom.push(rowH('Mystic Enhancement Ore',val(ore)));
     var dt=g(act,'.future-domain-type-drop'); if(dt) dom.push(rowH('Domain Type',dt));
     return oneH([secH('Enemy',en),secH('Domain',dom)]);
   }
